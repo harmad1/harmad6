@@ -1,0 +1,42 @@
+12.Congestion Control Using Leaky Bucket Algorithm
+
+program: leakybucket.c
+
+#include <stdio.h>
+
+int main() {
+    int drop = 0, count = 0, inp[25], nsec, cap, process;
+    
+    printf("\n Enter Bucket Size: ");
+    scanf("%d", &cap);
+    printf("\n Enter Operation Rate: ");
+    scanf("%d", &process);
+    printf("\n Enter no. of Seconds: ");
+    scanf("%d", &nsec);
+    
+    for (int i = 0; i < nsec; i++) {
+        printf("\n Packet size at %d sec: ", i + 1);
+        scanf("%d", &inp[i]);
+    }
+    
+    printf("\nSecond|PacketReceived|PacketSent|PacketLeft|PacketDropped|\n");
+    
+    for (int i = 0; i < nsec; i++) {
+        count += inp[i];
+        drop = (count > cap) ? count - cap : 0;
+        count = (count > cap) ? cap : count;
+        int sent = (count < process) ? count : process;
+        printf("%d\t%d\t\t%d\t\t%d\t\t%d\n", i + 1, inp[i], sent, count - sent, drop);
+        count -= sent;
+    }
+    
+    for (int i = nsec; count != 0; i++) {
+        drop = (count > cap) ? count - cap : 0;
+        count = (count > cap) ? cap : count;
+        int sent = (count < process) ? count : process;
+        printf("%d\t0\t\t%d\t\t%d\t\t%d\n", i + 1, sent, count - sent, drop);
+        count -= sent;
+    }
+    
+    return 0;
+}
